@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Insurance AI</title>
+    <link rel="stylesheet" href="static/css/style.css">
+    <style>
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 1rem;
+        }
+        .auth-card {
+            background: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 3rem;
+            width: 100%;
+            max-width: 400px;
+        }
+        .auth-title {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #2563eb;
+            font-size: 1.75rem;
+        }
+        .auth-link {
+            text-align: center;
+            margin-top: 1rem;
+        }
+        .password-requirement {
+            font-size: 0.875rem;
+            color: #64748b;
+            margin-top: 0.5rem;
+        }
+        .password-requirement.met {
+            color: #10b981;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <h1 class="auth-title">🛡️ Register</h1>
+
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" minlength="3" maxlength="50" required>
+                    <small>3-50 characters, alphanumeric and underscore</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                    <div class="password-requirement">
+                        ✓ At least 8 characters
+                        <br>✓ One uppercase letter
+                        <br>✓ One lowercase letter
+                        <br>✓ One number
+                        <br>✓ One special character
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;">Register</button>
+            </form>
+
+            <div class="alert alert-info">
+                <small>By registering, you agree to our terms and conditions. Your data is protected and encrypted.</small>
+            </div>
+
+            <div class="auth-link">
+                Already have an account? <a href="/login.html">Login here</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="static/js/main.js"></script>
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const submitBtn = event.target.querySelector('button[type="submit"]');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner"></span> Registering...';
+
+                const response = await AuthService.register(username, email, password);
+
+                if (response.success) {
+                    showMessage('Registration successful! Redirecting to login...', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/login.html';
+                    }, 2000);
+                } else {
+                    showMessage(response.message || 'Registration failed', 'danger');
+                }
+            } catch (error) {
+                console.error('Registration error:', error);
+                showMessage(error.message || 'Error during registration', 'danger');
+            } finally {
+                const submitBtn = event.target.querySelector('button[type="submit"]');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = 'Register';
+            }
+        });
+
+        // Redirect if already logged in
+        if (AuthService.isLoggedIn()) {
+            window.location.href = '/dashboard.html';
+        }
+    </script>
+</body>
+</html>

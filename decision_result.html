@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claim Decision - Insurance AI</title>
+    <link rel="stylesheet" href="static/css/style.css">
+    <link rel="stylesheet" href="static/css/dashboard.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">🛡️ Insurance AI</div>
+            <ul class="navbar-nav">
+                <li><a href="/">🏠 Home</a></li>
+                <li><a href="/dashboard_enhanced.html">📊 Dashboard</a></li>
+                <li><a href="/claims_list_enhanced.html">📋 My Claims</a></li>
+                <li><a href="/submit_claim_enhanced.html">📝 New Claim</a></li>
+                <li><a href="#" onclick="logout()">🚪 Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="dashboard-container">
+            <!-- Breadcrumb -->
+            <div style="font-size: 13px; color: #666; margin-bottom: 20px; padding: 10px 0;">
+                <a href="/" style="color: #667eea; text-decoration: none; font-weight: 500;">🏠 Home</a> › 
+                <a href="/login_enhanced.html" style="color: #667eea; text-decoration: none; font-weight: 500;">🔐 Login</a> › 
+                <a href="/dashboard_enhanced.html" style="color: #667eea; text-decoration: none; font-weight: 500;">📊 Dashboard</a> › 
+                <a href="/submit_claim_enhanced.html" style="color: #667eea; text-decoration: none; font-weight: 500;">📝 Submit Claim</a> › 
+                <span>✨ Results</span>
+            </div>
+
+            <h1>Claim Decision & Explanation</h1>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="card text-center p-4">
+                <p><span class="spinner"></span> Analyzing your claim...</p>
+            </div>
+
+            <!-- Claim Details -->
+            <div id="claimDetails" class="card" style="display: none;">
+                <div class="card-header">
+                    <h2 class="card-title">Claim Details</h2>
+                </div>
+                <div class="row">
+                    <div class="prediction-item">
+                        <div class="prediction-label">Claim ID</div>
+                        <div id="claimId" class="prediction-value"></div>
+                    </div>
+                    <div class="prediction-item">
+                        <div class="prediction-label">Claim Amount</div>
+                        <div id="claimAmount" class="prediction-value"></div>
+                    </div>
+                    <div class="prediction-item">
+                        <div class="prediction-label">Submission Date</div>
+                        <div id="claimDate" class="prediction-value"></div>
+                    </div>
+                    <div class="prediction-item">
+                        <div class="prediction-label">Status</div>
+                        <div id="claimStatus"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prediction Summary -->
+            <div id="predictionSummary" class="card" style="display: none;">
+                <div class="card-header">
+                    <h2 class="card-title">🤖 AI Decision</h2>
+                </div>
+
+                <div class="prediction-summary">
+                    <div class="prediction-item">
+                        <div class="prediction-label">Approval Prediction</div>
+                        <div id="approvalDecision" class="prediction-value"></div>
+                        <div class="progress">
+                            <div id="approvalBar" class="progress-bar" style="width: 0%"></div>
+                        </div>
+                        <div class="prediction-score" id="approvalScore"></div>
+                    </div>
+
+                    <div class="prediction-item">
+                        <div class="prediction-label">Fraud Risk</div>
+                        <div id="fraudRisk" class="prediction-value"></div>
+                        <div class="progress">
+                            <div id="fraudBar" class="progress-bar danger" style="width: 0%"></div>
+                        </div>
+                        <div class="prediction-score" id="fraudScore"></div>
+                    </div>
+                </div>
+
+                <!-- Explanation Box -->
+                <div id="explanationBox" class="explanation-box" style="margin-top: 2rem;">
+                    <div class="explanation-title">📋 Explanation</div>
+                    <div id="textExplanation" class="explanation-text"></div>
+                </div>
+
+                <!-- Key Factors -->
+                <div style="margin-top: 2rem;">
+                    <h3>Key Factors Influencing This Decision</h3>
+                    <div id="keyFactors" class="key-factors"></div>
+                </div>
+
+                <!-- Feature Importance -->
+                <div style="margin-top: 2rem;">
+                    <h3>Feature Importance Analysis</h3>
+                    <div id="featureImportance" class="feature-importance"></div>
+                </div>
+            </div>
+
+            <!-- No Prediction State -->
+            <div id="noPredictionState" class="alert alert-info" style="display: none;">
+                <p>Your claim has been submitted and is pending AI analysis. Please check back in a moment to see the decision.</p>
+                <button onclick="refreshDecision()" class="btn btn-primary mt-2">Refresh</button>
+            </div>
+
+            <!-- Action Buttons -->
+            <div style="margin-top: 2rem; text-align: center;">
+                <a href="/dashboard.html" class="btn btn-primary">Back to Dashboard</a>
+                <a href="/submit_claim.html" class="btn btn-secondary">Submit Another Claim</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="static/js/main.js"></script>
+    <script>
+        let currentClaimId = null;
+        let autoRefreshInterval = null;
+
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Check authentication
+            if (!AuthService.isLoggedIn()) {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            // Get claim ID from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            currentClaimId = urlParams.get('claim_id');
+
+            if (!currentClaimId) {
+                showMessage('Invalid claim ID', 'danger');
+                return;
+            }
+
+            // Load claim and trigger prediction
+            await loadClaimDecision();
+            
+            // Auto-refresh every 3 seconds if still pending
+            autoRefreshInterval = setInterval(async function() {
+                await loadClaimDecision();
+            }, 3000);
+        });
+
+        async function loadClaimDecision() {
+            try {
+                // Load the claim to check if prediction exists
+                const response = await ClaimsService.getClaim(currentClaimId);
+
+                if (response.success && response.data) {
+                    const claim = response.data.claim;
+                    const prediction = response.data.prediction;
+                    
+                    // Only trigger prediction if it doesn't exist yet
+                    if (!prediction) {
+                        try {
+                            await ClaimsService.predictClaim(currentClaimId);
+                            console.log('Prediction triggered for claim', currentClaimId);
+                            // Wait a moment then reload
+                            setTimeout(() => loadClaimDecision(), 1000);
+                            return;
+                        } catch (e) {
+                            console.error('Error triggering prediction:', e.message);
+                            // If 409 conflict, prediction already exists - reload in 2 seconds
+                            if (e.status === 409) {
+                                console.log('Prediction already exists, reloading...');
+                                setTimeout(() => loadClaimDecision(), 2000);
+                                return;
+                            }
+                        }
+                    }
+                    
+                    // Display the claim decision
+                    displayClaimDecision(response.data);
+                    
+                    // Stop auto-refresh if we have a prediction
+                    if (response.data.prediction) {
+                        if (autoRefreshInterval) {
+                            clearInterval(autoRefreshInterval);
+                            autoRefreshInterval = null;
+                        }
+                    }
+                } else {
+                    showMessage('Failed to load claim', 'danger');
+                }
+            } catch (error) {
+                console.error('Error loading claim:', error);
+                showMessage('Error loading claim: ' + error.message, 'danger');
+            }
+        }
+
+        function refreshDecision() {
+            console.log('Manual refresh triggered');
+            loadClaimDecision();
+        }
+
+        function displayClaimDecision(data) {
+            const claim = data.claim;
+            const prediction = data.prediction;
+            const explanation = data.explanation;
+
+            // Hide loading state
+            document.getElementById('loadingState').style.display = 'none';
+
+            // Show claim details
+            document.getElementById('claimDetails').style.display = 'block';
+            document.getElementById('claimId').textContent = '#' + claim.claim_id;
+            document.getElementById('claimAmount').textContent = formatCurrency(claim.claim_amount);
+            document.getElementById('claimDate').textContent = formatDate(claim.claim_date);
+            document.getElementById('claimStatus').innerHTML = getStatusBadge(claim.claim_status);
+
+            if (prediction) {
+                // Show prediction summary
+                document.getElementById('predictionSummary').style.display = 'block';
+
+                const approvalProb = prediction.approval_probability;
+                const fraudRisk = prediction.fraud_risk_score;
+
+                // Approval decision
+                const approvalLabel = prediction.prediction_label === 'approved' ? '✅ APPROVED' : '❌ REJECTED';
+                document.getElementById('approvalDecision').textContent = approvalLabel;
+                document.getElementById('approvalDecision').style.color = prediction.prediction_label === 'approved' ? '#10b981' : '#ef4444';
+                document.getElementById('approvalBar').style.width = (approvalProb * 100) + '%';
+                document.getElementById('approvalScore').textContent = `Confidence: ${(approvalProb * 100).toFixed(1)}%`;
+
+                // Fraud risk
+                document.getElementById('fraudRisk').textContent = prediction.fraud_risk_label.toUpperCase();
+                document.getElementById('fraudBar').style.width = (fraudRisk * 100) + '%';
+                document.getElementById('fraudScore').textContent = `Risk Score: ${(fraudRisk * 100).toFixed(1)}%`;
+
+                // Explanation
+                if (explanation) {
+                    document.getElementById('textExplanation').textContent = explanation.text_explanation || 'No detailed explanation available.';
+
+                    // Key factors
+                    const keyFactors = explanation.key_factors || {};
+                    let factorsHtml = '';
+                    Object.values(keyFactors).forEach(factor => {
+                        factorsHtml += `<div class="factor"><div class="factor-label">${factor.split(':')[0]}</div><div class="factor-value">${factor.split(':')[1]}</div></div>`;
+                    });
+                    document.getElementById('keyFactors').innerHTML = factorsHtml;
+
+                    // Feature importance
+                    const importance = explanation.feature_importance || {};
+                    let importanceHtml = '';
+                    Object.entries(importance).sort((a, b) => b[1] - a[1]).forEach(([feature, score]) => {
+                        importanceHtml += `
+                            <div class="feature-bar">
+                                <div class="feature-name">${feature}</div>
+                                <div class="feature-bar-container">
+                                    <div class="feature-bar-fill" style="width: ${score * 100}%"></div>
+                                </div>
+                                <div class="feature-percentage">${(score * 100).toFixed(1)}%</div>
+                            </div>
+                        `;
+                    });
+                    document.getElementById('featureImportance').innerHTML = importanceHtml;
+                }
+            } else {
+                document.getElementById('noPredictionState').style.display = 'block';
+            }
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                AuthService.logout();
+            }
+        }
+    </script>
+</body>
+</html>

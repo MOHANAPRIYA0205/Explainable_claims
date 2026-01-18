@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Claim - Insurance AI System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-brand {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .navbar-nav {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+        }
+
+        .navbar-nav a {
+            color: #333;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-nav a:hover {
+            color: #667eea;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Form Card */
+        .form-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.15);
+        }
+
+        .form-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Progress Indicator */
+        .progress-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .progress-line {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #e9ecef;
+            z-index: 0;
+        }
+
+        .progress-line.active {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 50%;
+        }
+
+        .progress-step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .progress-circle {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto 10px;
+            border-radius: 50%;
+            background: white;
+            border: 2px solid #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #999;
+            transition: all 0.3s ease;
+        }
+
+        .progress-step.active .progress-circle {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: #667eea;
+            color: white;
+        }
+
+        .progress-step.completed .progress-circle {
+            background: #10b981;
+            border-color: #10b981;
+            color: white;
+        }
+
+        .progress-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .progress-step.active .progress-label {
+            color: #667eea;
+        }
+
+        /* Form Group */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        label .required {
+            color: #ef4444;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="number"],
+        input[type="date"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            background: #f8f9ff;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Radio and Checkbox */
+        .form-radio-group,
+        .form-checkbox-group {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .radio-option,
+        .checkbox-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type="radio"],
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        /* Form Grid */
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        /* Help Text */
+        .form-help {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* File Upload */
+        .file-upload {
+            border: 2px dashed #e9ecef;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .file-upload:hover {
+            border-color: #667eea;
+            background: #f0f0ff;
+        }
+
+        .file-upload i {
+            font-size: 32px;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .file-upload p {
+            color: #666;
+            margin: 5px 0;
+        }
+
+        /* Button Group */
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 40px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 150px;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e9ecef;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #dee2e6;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Success Message */
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .alert-danger {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+        }
+
+        /* Field Error */
+        .field-error {
+            border-color: #ef4444 !important;
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .form-card {
+                padding: 25px;
+            }
+
+            .form-title {
+                font-size: 22px;
+            }
+
+            .progress-indicator {
+                margin-bottom: 30px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                min-width: unset;
+                width: 100%;
+            }
+
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <i class="fas fa-shield-alt"></i> Insurance AI System
+        </div>
+        <ul class="navbar-nav">
+            <li><a href="/" title="Home"><i class="fas fa-home"></i> Home</a></li>
+            <li><a href="/dashboard_enhanced.html" title="Dashboard"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+            <li><a href="/claims_list_enhanced.html" title="My Claims"><i class="fas fa-file-invoice"></i> My Claims</a></li>
+            <li><a href="#" onclick="logout()" title="Logout"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <!-- Breadcrumb Navigation -->
+        <div style="font-size: 13px; color: #666; margin-bottom: 20px; padding: 10px 0;">
+            <a href="/" style="color: #667eea; text-decoration: none; font-weight: 500;">🏠 Home</a> › 
+            <a href="/login_enhanced.html" style="color: #667eea; text-decoration: none; font-weight: 500;">🔐 Login</a> › 
+            <a href="/dashboard_enhanced.html" style="color: #667eea; text-decoration: none; font-weight: 500;">📊 Dashboard</a> › 
+            <span>📝 Submit Claim</span>
+        </div>
+
+        <!-- Alert Messages -->
+        <div id="alertContainer"></div>
+
+        <!-- Form Card -->
+        <div class="form-card">
+            <div class="form-title">
+                <i class="fas fa-file-invoice"></i> Submit Insurance Claim
+            </div>
+
+            <!-- Progress Indicator -->
+            <div class="progress-indicator">
+                <div class="progress-line active"></div>
+                <div class="progress-step completed">
+                    <div class="progress-circle"><i class="fas fa-check"></i></div>
+                    <div class="progress-label">Personal Info</div>
+                </div>
+                <div class="progress-step active">
+                    <div class="progress-circle">2</div>
+                    <div class="progress-label">Claim Details</div>
+                </div>
+                <div class="progress-step">
+                    <div class="progress-circle">3</div>
+                    <div class="progress-label">Document Upload</div>
+                </div>
+                <div class="progress-step">
+                    <div class="progress-circle">4</div>
+                    <div class="progress-label">Review & Submit</div>
+                </div>
+            </div>
+
+            <form id="claimForm" onsubmit="handleFormSubmit(event)">
+                <!-- Claim Details Section -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="policyNumber">Policy Number <span class="required">*</span></label>
+                        <input type="text" id="policyNumber" name="policy_number" placeholder="Enter your policy number" required>
+                        <div class="form-help"><i class="fas fa-info-circle"></i> Found on your insurance card</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="claimDate">Claim Date <span class="required">*</span></label>
+                        <input type="date" id="claimDate" name="claim_date" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="policyType">Policy Type <span class="required">*</span></label>
+                        <select id="policyType" name="policy_type" required onchange="updateClaimReasons()">
+                            <option value="">Select policy type</option>
+                            <option value="Health">Health Insurance</option>
+                            <option value="Auto">Auto Insurance</option>
+                            <option value="Home">Home Insurance</option>
+                            <option value="Dental">Dental Insurance</option>
+                            <option value="Travel">Travel Insurance</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="claimReason">Claim Reason <span class="required">*</span></label>
+                        <select id="claimReason" name="claim_reason" required>
+                            <option value="">Select claim reason</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="claimAmount">Claim Amount <span class="required">*</span></label>
+                        <input type="number" id="claimAmount" name="claim_amount" placeholder="0.00" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="claimFrequency">Previous Claims <span class="required">*</span></label>
+                        <input type="number" id="claimFrequency" name="claim_frequency" placeholder="0" min="0" required>
+                        <div class="form-help"><i class="fas fa-info-circle"></i> Number of claims in past 5 years</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="claimDescription">Claim Description <span class="required">*</span></label>
+                    <textarea id="claimDescription" name="claim_description" placeholder="Provide detailed description of your claim..." required></textarea>
+                </div>
+
+                <!-- Personal Info Section -->
+                <div style="margin-top: 30px; padding-top: 30px; border-top: 2px solid #e9ecef;">
+                    <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 20px;">Personal Information</h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="age">Age <span class="required">*</span></label>
+                            <input type="number" id="age" name="policyholder_age" placeholder="30" min="18" max="120" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="tenure">Years as Customer <span class="required">*</span></label>
+                            <input type="number" id="tenure" name="years_as_customer" placeholder="5" min="0" step="0.5" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Document Upload Section -->
+                <div style="margin-top: 30px; padding-top: 30px; border-top: 2px solid #e9ecef;">
+                    <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 20px;">Supporting Documents</h3>
+                    
+                    <div class="form-group">
+                        <label>Upload Documents (Optional)</label>
+                        <div class="file-upload" onclick="document.getElementById('fileInput').click()">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p><strong>Click to upload</strong> or drag and drop</p>
+                            <p style="color: #999; font-size: 12px;">PNG, JPG, PDF up to 10MB</p>
+                        </div>
+                        <input type="file" id="fileInput" style="display: none;" multiple accept=".png,.jpg,.jpeg,.pdf">
+                        <div id="fileList" style="margin-top: 15px;"></div>
+                    </div>
+                </div>
+
+                <!-- Terms & Conditions -->
+                <div class="form-group" style="margin-top: 30px;">
+                    <label class="checkbox-option">
+                        <input type="checkbox" id="termsAccepted" required>
+                        <span>I agree to the terms and conditions and authorize processing of this claim</span>
+                    </label>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="window.history.back()">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check"></i> Submit Claim
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="static/js/main.js"></script>
+    <script>
+        const claimReasons = {
+            'Health': ['Doctor Visit', 'Surgery', 'Medication', 'Emergency Room', 'Dental'],
+            'Auto': ['Accident', 'Theft', 'Collision', 'Vandalism', 'Repairs'],
+            'Home': ['Fire Damage', 'Water Damage', 'Theft', 'Natural Disaster', 'Vandalism'],
+            'Dental': ['Cleaning', 'Filling', 'Root Canal', 'Extraction', 'Braces'],
+            'Travel': ['Flight Delay', 'Lost Luggage', 'Medical Emergency', 'Cancellation']
+        };
+
+        function updateClaimReasons() {
+            const policyType = document.getElementById('policyType').value;
+            const reasonSelect = document.getElementById('claimReason');
+            reasonSelect.innerHTML = '<option value="">Select claim reason</option>';
+            
+            if (policyType && claimReasons[policyType]) {
+                claimReasons[policyType].forEach(reason => {
+                    const option = document.createElement('option');
+                    option.value = reason;
+                    option.textContent = reason;
+                    reasonSelect.appendChild(option);
+                });
+            }
+        }
+
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const fileList = document.getElementById('fileList');
+            fileList.innerHTML = '';
+            Array.from(this.files).forEach(file => {
+                const fileItem = document.createElement('div');
+                fileItem.style.cssText = 'padding: 10px; background: #f0f0f0; border-radius: 8px; margin-top: 8px; display: flex; align-items: center; gap: 10px;';
+                fileItem.innerHTML = `
+                    <i class="fas fa-file"></i>
+                    <span>${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)</span>
+                `;
+                fileList.appendChild(fileItem);
+            });
+        });
+
+        async function handleFormSubmit(event) {
+            event.preventDefault();
+            
+            if (!AuthService.isLoggedIn()) {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            const formData = new FormData(event.target);
+            const data = Object.fromEntries(formData);
+
+            try {
+                const response = await ClaimsService.submitClaim(data);
+                
+                if (response.success) {
+                    showAlert('Claim submitted successfully!', 'success');
+                    setTimeout(() => {
+                        window.location.href = `/decision_result.html?claim_id=${response.data.claim_id}`;
+                    }, 1500);
+                } else {
+                    showAlert('Failed to submit claim: ' + JSON.stringify(response.errors), 'danger');
+                }
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'danger');
+            }
+        }
+
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                <span>${message}</span>
+            `;
+            alertContainer.appendChild(alert);
+            
+            setTimeout(() => alert.remove(), 5000);
+        }
+
+        // Check authentication
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!AuthService.isLoggedIn()) {
+                window.location.href = '/login.html';
+            }
+        });
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                AuthService.logout();
+                window.location.href = '/login.html';
+            }
+        }
+    </script>
+</body>
+</html>

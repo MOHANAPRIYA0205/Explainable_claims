@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit Logs - Insurance AI</title>
+    <link rel="stylesheet" href="static/css/style.css">
+    <link rel="stylesheet" href="static/css/dashboard.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">🛡️ Insurance AI - Admin</div>
+            <ul class="navbar-nav">
+                <li><a href="/admin_dashboard.html">Dashboard</a></li>
+                <li><a href="/audit_logs.html">Audit Logs</a></li>
+                <li><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="dashboard-container">
+            <h1>Audit Logs</h1>
+            <p>Complete record of all system actions and decisions</p>
+
+            <!-- Filters -->
+            <div class="card mt-3">
+                <div class="form-group">
+                    <label for="claimIdFilter">Filter by Claim ID</label>
+                    <input type="number" id="claimIdFilter" placeholder="Enter claim ID...">
+                    <button onclick="filterLogs()" class="btn btn-primary" style="margin-top: 0.5rem;">Filter</button>
+                    <button onclick="resetFilters()" class="btn btn-secondary" style="margin-top: 0.5rem;">Reset</button>
+                </div>
+            </div>
+
+            <!-- Logs Table -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h2 class="card-title">System Activity Log</h2>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="claims-table" id="logsTable">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>User</th>
+                                <th>Claim</th>
+                                <th>Action</th>
+                                <th>Type</th>
+                                <th>Previous Status</th>
+                                <th>New Status</th>
+                                <th>Reason</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logsTableBody">
+                            <tr>
+                                <td colspan="8" style="text-align: center; padding: 2rem;">
+                                    Loading audit logs...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="static/js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Check if user is admin
+            if (!AuthService.isLoggedIn()) {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            const user = AuthService.getCurrentUser();
+            if (user.role !== 'admin' && user.role !== 'underwriter') {
+                showMessage('Unauthorized access', 'danger');
+                window.location.href = '/dashboard.html';
+                return;
+            }
+
+            await loadAuditLogs();
+        });
+
+        async function loadAuditLogs(claimId = null) {
+            try {
+                const response = await AdminService.getAuditLogs(claimId, 1);
+                
+                if (response.success && response.data) {
+                    displayAuditLogs(response.data);
+                } else {
+                    showMessage('Failed to load audit logs', 'danger');
+                }
+            } catch (error) {
+                console.error('Error loading audit logs:', error);
+                showMessage('Error loading audit logs', 'danger');
+            }
+        }
+
+        function displayAuditLogs(logs) {
+            const tbody = document.getElementById('logsTableBody');
+            
+            if (!logs || logs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 2rem;">No audit logs found</td></tr>';
+                return;
+            }
+
+            let html = '';
+            logs.forEach(log => {
+                html += `
+                    <tr>
+                        <td>${formatDateTime(log.timestamp)}</td>
+                        <td>#${log.user_id || 'N/A'}</td>
+                        <td>${log.claim_id ? '#' + log.claim_id : 'N/A'}</td>
+                        <td>${log.action}</td>
+                        <td><span class="badge" style="background-color: #e0e7ff; color: #3730a3;">${log.action_type}</span></td>
+                        <td>${log.previous_status || '-'}</td>
+                        <td>${log.new_status || '-'}</td>
+                        <td>${log.reason || '-'}</td>
+                    </tr>
+                `;
+            });
+            
+            tbody.innerHTML = html;
+        }
+
+        function filterLogs() {
+            const claimId = document.getElementById('claimIdFilter').value;
+            if (claimId) {
+                loadAuditLogs(parseInt(claimId));
+            } else {
+                showMessage('Please enter a claim ID', 'warning');
+            }
+        }
+
+        function resetFilters() {
+            document.getElementById('claimIdFilter').value = '';
+            loadAuditLogs();
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                AuthService.logout();
+            }
+        }
+    </script>
+</body>
+</html>

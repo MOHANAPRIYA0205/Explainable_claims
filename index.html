@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Explainable AI Insurance</title>
+    <link rel="stylesheet" href="static/css/style.css">
+    <style>
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 6rem 2rem;
+            text-align: center;
+        }
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: white;
+        }
+        .hero p {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            padding: 3rem 2rem;
+        }
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        .cta-button {
+            display: inline-block;
+            margin: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">🛡️ Insurance AI</div>
+            <ul class="navbar-nav">
+                <li><a href="/index.html">Home</a></li>
+                <li><a href="/login.html">Login</a></li>
+                <li><a href="/register.html">Register</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>Explainable AI for Insurance Claims</h1>
+        <p>Get transparent, AI-powered claim decisions with detailed explanations</p>
+        <div>
+            <a href="/register.html" class="btn btn-primary btn-lg cta-button">Get Started</a>
+            <a href="/login.html" class="btn btn-outline cta-button" style="color: white; border-color: white;">Login</a>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <div class="container">
+        <section class="features">
+            <div class="feature-card">
+                <div class="feature-icon">🤖</div>
+                <h3>AI-Powered Decisions</h3>
+                <p>Advanced machine learning models analyze your claims instantly with 92% accuracy.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Transparent Explanations</h3>
+                <p>Understand exactly why your claim was approved or rejected with detailed reasoning.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🛡️</div>
+                <h3>Fraud Detection</h3>
+                <p>Advanced anomaly detection identifies suspicious patterns while protecting legitimate claims.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Instant Results</h3>
+                <p>Get immediate claim decisions instead of waiting days or weeks.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📈</div>
+                <h3>Real-time Analytics</h3>
+                <p>View comprehensive dashboards with claim statistics and trends.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3>Secure & Compliant</h3>
+                <p>Your data is encrypted and protected according to industry standards.</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- How It Works -->
+    <section style="background: #f8fafc; padding: 3rem 2rem;">
+        <div class="container">
+            <h2 style="text-align: center; margin-bottom: 3rem;">How It Works</h2>
+            <div class="row">
+                <div class="card">
+                    <h3>1. Submit Your Claim</h3>
+                    <p>Fill out a simple form with claim details including amount, reason, and supporting information.</p>
+                </div>
+                <div class="card">
+                    <h3>2. AI Analysis</h3>
+                    <p>Our machine learning models instantly analyze your claim using XGBoost and other advanced algorithms.</p>
+                </div>
+                <div class="card">
+                    <h3>3. Get Results</h3>
+                    <p>Receive an instant decision with complete transparency showing why your claim was approved or rejected.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer style="background: #1e293b; color: white; padding: 2rem; text-align: center;">
+        <p>&copy; 2024 Explainable AI Insurance System. All rights reserved.</p>
+        <p style="font-size: 0.9rem; opacity: 0.8;">Built with advanced ML and SHAP explanations for insurance transparency.</p>
+    </footer>
+
+    <script src="config.js"></script>
+    <script src="static/js/main.js"></script>
+</body>
+</html>

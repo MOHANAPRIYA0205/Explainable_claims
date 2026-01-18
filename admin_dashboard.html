@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Insurance AI</title>
+    <link rel="stylesheet" href="static/css/style.css">
+    <link rel="stylesheet" href="static/css/dashboard.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">🛡️ Insurance AI - Admin</div>
+            <ul class="navbar-nav">
+                <li><a href="/admin_dashboard.html">Dashboard</a></li>
+                <li><a href="/audit_logs.html">Audit Logs</a></li>
+                <li><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="dashboard-container">
+            <div class="dashboard-header">
+                <div>
+                    <h1>Admin Dashboard</h1>
+                    <p>Monitor and manage insurance claims</p>
+                </div>
+            </div>
+
+            <!-- Statistics -->
+            <div id="adminStatsContainer"></div>
+
+            <!-- Fraud Alerts -->
+            <div id="fraudAlertsContainer" class="mt-4"></div>
+
+            <!-- Claims Overview -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h2 class="card-title">Claims Overview</h2>
+                    <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                        <button class="btn btn-sm btn-primary" onclick="filterClaims('pending')">Pending</button>
+                        <button class="btn btn-sm btn-secondary" onclick="filterClaims('approved')">Approved</button>
+                        <button class="btn btn-sm btn-secondary" onclick="filterClaims('rejected')">Rejected</button>
+                        <button class="btn btn-sm btn-secondary" onclick="filterClaims('under_review')">Under Review</button>
+                        <button class="btn btn-sm btn-secondary" onclick="filterClaims()">All</button>
+                    </div>
+                </div>
+                <div id="claimsTableContainer" style="overflow-x: auto;">
+                    <table class="claims-table" id="claimsTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Amount</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                                <th>Fraud Risk</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="claimsTableBody">
+                            <tr>
+                                <td colspan="6" style="text-align: center; padding: 2rem;">
+                                    Loading claims...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Model Metrics -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h2 class="card-title">Model Performance Metrics</h2>
+                </div>
+                <div id="metricsContainer" class="row"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Modal -->
+    <div id="reviewModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Review Claim</h2>
+                <span class="modal-close" onclick="closeModal('reviewModal')">&times;</span>
+            </div>
+            <div id="claimReviewDetails"></div>
+            <div class="form-group mt-3">
+                <label for="reviewAction">Action</label>
+                <select id="reviewAction">
+                    <option value="approve">Approve</option>
+                    <option value="reject">Reject</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="reviewReason">Reason</label>
+                <textarea id="reviewReason" placeholder="Explain your decision..."></textarea>
+            </div>
+            <button onclick="submitReview()" class="btn btn-primary">Submit Review</button>
+            <button onclick="closeModal('reviewModal')" class="btn btn-secondary">Cancel</button>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="static/js/main.js"></script>
+    <script>
+        let currentFilter = null;
+        let currentClaimId = null;
+
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Check if user is admin
+            if (!AuthService.isLoggedIn()) {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            const user = AuthService.getCurrentUser();
+            if (user.role !== 'admin' && user.role !== 'underwriter') {
+                showMessage('Unauthorized access', 'danger');
+                window.location.href = '/dashboard.html';
+                return;
+            }
+
+            await loadDashboardData();
+        });
+
+        async function loadDashboardData() {
+            try {
+                const response = await AdminService.getDashboardStatistics();
+                
+                if (response.success) {
+                    displayStatistics(response.data);
+                    await loadAllClaims();
+                    await loadModelMetrics();
+                    await loadFraudAlerts();
+                }
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                showMessage('Error loading dashboard', 'danger');
+            }
+        }
+
+        function displayStatistics(data) {
+            const stats = data.claim_statistics || {};
+            const fraud = data.fraud_statistics || {};
+
+            let html = '<div class="stats-grid">';
+            
+            html += `
+                <div class="stat-card">
+                    <div class="stat-label">Total Claims</div>
+                    <div class="stat-value">${stats.total_claims || 0}</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-label">Approved</div>
+                    <div class="stat-value">${stats.approved_count || 0}</div>
+                </div>
+                <div class="stat-card red">
+                    <div class="stat-label">Rejected</div>
+                    <div class="stat-value">${stats.rejected_count || 0}</div>
+                </div>
+                <div class="stat-card yellow">
+                    <div class="stat-label">High Risk</div>
+                    <div class="stat-value">${fraud.high_risk_count || 0}</div>
+                </div>
+            `;
+            
+            html += '</div>';
+            document.getElementById('adminStatsContainer').innerHTML = html;
+        }
+
+        async function loadAllClaims(status = null) {
+            try {
+                const response = await AdminService.getAllClaims(status, 1, 50);
+                
+                if (response.success && response.data) {
+                    displayClaimsTable(response.data);
+                }
+            } catch (error) {
+                console.error('Error loading claims:', error);
+                showMessage('Error loading claims', 'danger');
+            }
+        }
+
+        function displayClaimsTable(claims) {
+            const tbody = document.getElementById('claimsTableBody');
+            
+            if (!claims || claims.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 2rem;">No claims found</td></tr>';
+                return;
+            }
+
+            let html = '';
+            claims.forEach(claim => {
+                html += `
+                    <tr>
+                        <td>#${claim.claim_id}</td>
+                        <td>${formatCurrency(claim.claim_amount)}</td>
+                        <td>${claim.claim_reason}</td>
+                        <td>${getStatusBadge(claim.claim_status)}</td>
+                        <td>${getRiskBadge('low')}</td>
+                        <td>
+                            <button onclick="openReviewModal(${claim.claim_id})" class="btn btn-sm btn-primary">Review</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            tbody.innerHTML = html;
+        }
+
+        async function loadModelMetrics() {
+            try {
+                const response = await AdminService.getModelMetrics();
+                
+                if (response.success && response.data) {
+                    const metrics = response.data[0] || {};
+                    
+                    let html = `
+                        <div class="card">
+                            <h4>Latest Model Metrics</h4>
+                            <div class="row mt-3">
+                                <div><strong>Accuracy:</strong> ${(metrics.accuracy * 100).toFixed(2)}%</div>
+                                <div><strong>Precision:</strong> ${(metrics.precision * 100).toFixed(2)}%</div>
+                                <div><strong>Recall:</strong> ${(metrics.recall * 100).toFixed(2)}%</div>
+                                <div><strong>F1-Score:</strong> ${(metrics.f1_score * 100).toFixed(2)}%</div>
+                                <div><strong>AUC-ROC:</strong> ${(metrics.auc_score * 100).toFixed(2)}%</div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    document.getElementById('metricsContainer').innerHTML = html;
+                }
+            } catch (error) {
+                console.error('Error loading metrics:', error);
+            }
+        }
+
+        async function loadFraudAlerts() {
+            try {
+                const response = await AdminService.getFraudAlerts();
+                
+                if (response.success && response.data && response.data.length > 0) {
+                    let html = '<div class="alert alert-danger"><strong>⚠️ Fraud Alerts:</strong><ul>';
+                    
+                    response.data.slice(0, 5).forEach(alert => {
+                        html += `<li>Claim #${alert.claim_id}: ${formatCurrency(alert.claim_amount)} (Risk: ${(alert.fraud_risk_score * 100).toFixed(1)}%)</li>`;
+                    });
+                    
+                    if (response.data.length > 5) {
+                        html += `<li><strong>... and ${response.data.length - 5} more</strong></li>`;
+                    }
+                    
+                    html += '</ul></div>';
+                    document.getElementById('fraudAlertsContainer').innerHTML = html;
+                }
+            } catch (error) {
+                console.error('Error loading fraud alerts:', error);
+            }
+        }
+
+        function filterClaims(status = null) {
+            currentFilter = status;
+            loadAllClaims(status);
+        }
+
+        async function openReviewModal(claimId) {
+            try {
+                currentClaimId = claimId;
+                const response = await ClaimsService.getClaim(claimId);
+                
+                if (response.success && response.data) {
+                    const claim = response.data.claim;
+                    const prediction = response.data.prediction;
+                    
+                    let html = `
+                        <p><strong>Claim ID:</strong> #${claim.claim_id}</p>
+                        <p><strong>Amount:</strong> ${formatCurrency(claim.claim_amount)}</p>
+                        <p><strong>Reason:</strong> ${claim.claim_reason}</p>
+                        <p><strong>Status:</strong> ${getStatusBadge(claim.claim_status)}</p>
+                    `;
+                    
+                    if (prediction) {
+                        html += `
+                            <p><strong>AI Prediction:</strong> ${prediction.prediction_label === 'approved' ? '✅ Approved' : '❌ Rejected'}</p>
+                            <p><strong>Confidence:</strong> ${(prediction.approval_probability * 100).toFixed(1)}%</p>
+                        `;
+                    }
+                    
+                    document.getElementById('claimReviewDetails').innerHTML = html;
+                    openModal('reviewModal');
+                }
+            } catch (error) {
+                console.error('Error loading claim for review:', error);
+                showMessage('Error loading claim details', 'danger');
+            }
+        }
+
+        async function submitReview() {
+            try {
+                const action = document.getElementById('reviewAction').value;
+                const reason = document.getElementById('reviewReason').value;
+                
+                if (!reason) {
+                    showMessage('Please provide a reason', 'warning');
+                    return;
+                }
+                
+                const response = await AdminService.reviewClaim(currentClaimId, action, reason);
+                
+                if (response.success) {
+                    showMessage(`Claim ${action}ed successfully`, 'success');
+                    closeModal('reviewModal');
+                    await loadAllClaims(currentFilter);
+                } else {
+                    showMessage(response.message || 'Error submitting review', 'danger');
+                }
+            } catch (error) {
+                console.error('Error submitting review:', error);
+                showMessage('Error submitting review', 'danger');
+            }
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                AuthService.logout();
+            }
+        }
+    </script>
+</body>
+</html>

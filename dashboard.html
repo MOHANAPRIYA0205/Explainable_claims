@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explainable AI Insurance Claims</title>
+    <link rel="stylesheet" href="static/css/style.css">
+    <link rel="stylesheet" href="static/css/dashboard.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">🛡️ Insurance AI</div>
+            <ul class="navbar-nav">
+                <li><a href="/index.html">Home</a></li>
+                <li><a href="/dashboard.html">Dashboard</a></li>
+                <li><a href="/submit_claim.html">Submit Claim</a></li>
+                <li><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="dashboard-container">
+            <div class="dashboard-header">
+                <div>
+                    <h1>Welcome, <span id="username">User</span>!</h1>
+                    <p>Manage your insurance claims with AI-powered transparency</p>
+                </div>
+            </div>
+
+            <!-- Admin Stats (shown for admin/underwriter) -->
+            <div id="adminStatsContainer"></div>
+
+            <!-- Fraud Alerts -->
+            <div id="fraudAlertsContainer"></div>
+
+            <!-- Your Claims -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h2 class="card-title">Your Claims</h2>
+                </div>
+                <div id="claimsContainer">
+                    <p>Loading claims...</p>
+                </div>
+            </div>
+
+            <!-- All Claims (Admin) -->
+            <div class="card mt-4" id="allClaimsSection" style="display: none;">
+                <div class="card-header">
+                    <h2 class="card-title">All Claims</h2>
+                </div>
+                <div id="allClaimsContainer">
+                    <p>Loading claims...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="static/js/main.js"></script>
+    <script src="static/js/dashboard.js"></script>
+
+    <script>
+        // Show admin section if user is admin
+        document.addEventListener('DOMContentLoaded', function() {
+            const user = AuthService.getCurrentUser();
+            if (user && (user.role === 'admin' || user.role === 'underwriter')) {
+                document.getElementById('allClaimsSection').style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

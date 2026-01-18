@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Claim - Insurance AI</title>
+    <link rel="stylesheet" href="static/css/style.css">
+    <link rel="stylesheet" href="static/css/dashboard.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">🛡️ Insurance AI</div>
+            <ul class="navbar-nav">
+                <li><a href="/index.html">Home</a></li>
+                <li><a href="/dashboard.html">Dashboard</a></li>
+                <li><a href="/submit_claim.html">Submit Claim</a></li>
+                <li><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="dashboard-container">
+            <h1>Submit New Claim</h1>
+            <p>Fill out the form below to submit your insurance claim. Our AI system will analyze and provide an instant decision with detailed explanations.</p>
+
+            <div class="card">
+                <form id="claimForm" class="mt-4">
+                    <div class="form-group">
+                        <label for="policy_number">Policy Number *</label>
+                        <input type="text" id="policy_number" name="policy_number" placeholder="e.g., POL-2024-0001" required>
+                        <small>Format: POL-YYYY-XXXX</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="policy_type">Policy Type *</label>
+                        <select id="policy_type" name="policy_type" required>
+                            <option value="">Select Policy Type</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="claim_amount">Claim Amount (USD) *</label>
+                        <input type="number" id="claim_amount" name="claim_amount" step="0.01" min="1" max="999999.99" placeholder="0.00" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="claim_reason">Claim Reason *</label>
+                        <select id="claim_reason" name="claim_reason" required>
+                            <option value="">Select Reason</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="claim_description">Claim Description</label>
+                        <textarea id="claim_description" name="claim_description" placeholder="Provide details about your claim..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="claim_date">Claim Date *</label>
+                        <input type="date" id="claim_date" name="claim_date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="policyholder_age">Your Age *</label>
+                        <input type="number" id="policyholder_age" name="policyholder_age" min="18" max="120" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="years_as_customer">Years as Customer *</label>
+                        <input type="number" id="years_as_customer" name="years_as_customer" min="1" max="50" value="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="claim_frequency">Previous Claims (Last 5 Years)</label>
+                        <input type="number" id="claim_frequency" name="claim_frequency" min="0" max="10" value="0">
+                    </div>
+
+                    <div class="alert alert-info">
+                        <strong>ℹ️ Note:</strong> Your claim will be analyzed by our AI system powered by machine learning models. You'll receive an instant decision along with clear explanations of the factors that influenced the decision.
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg">Submit Claim</button>
+                    <a href="/dashboard.html" class="btn btn-secondary btn-lg" style="margin-left: 1rem;">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="static/js/main.js"></script>
+    <script src="static/js/claim_submission.js"></script>
+</body>
+</html>
